@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.7.0
+
+- 2026-12-08 (7d24265): feat(kk-journal): SQLite transmission journal
+
 ## SemVer v0.6.0
 
-- 2026-12-08 (892404e): feat(kk-transport): SMTP submission and IMAP reply retrieval
+- 2026-12-08 (6bb05dc): feat(kk-transport): SMTP submission and IMAP reply retrieval
 
 ## SemVer v0.5.0
 
