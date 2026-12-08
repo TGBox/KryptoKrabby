@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.4.0
+
+- 2026-12-08 (58a4583): feat(kk-pki): ITSG trust store, revocation check and own key pair
+
 ## SemVer v0.3.0
 
-- 2026-12-08 (703f860): feat(kk-auftrag): order file, file naming and UNB header parsing
+- 2026-12-08 (2903065): feat(kk-auftrag): order file, file naming and UNB header parsing
 
 ## SemVer v0.2.0
 

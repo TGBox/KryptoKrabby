@@ -1,0 +1,22 @@
+[package]
+name = "kk-pki"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+base64ct = "1.8.3"
+cms = "0.3.0-rc.2"
+der = { version = "0.8.3", features = ["pem"] }
+pkcs8 = { version = "0.11.0", features = ["encryption", "getrandom", "pem", "std"] }
+rand = "0.10.4"
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+sha2 = "0.11.3"
+spki = "0.8.1"
+thiserror = "2.0.21"
+x509-cert = { version = "0.3.1", features = ["pem", "builder"] }
+
+[dev-dependencies]
+cms = "0.3.0-rc.2"
+der = "0.8.3"
+rand = "0.10.4"
+rsa = "0.10.0"
