@@ -13,12 +13,18 @@ pub enum Secret {
     KeyPassphrase,
 }
 
+/// Account names under which the secrets are filed in the credential store.
+/// They are labels, not secret values.
+const ACCOUNT_SMTP: &str = "smtp";
+const ACCOUNT_IMAP: &str = "imap";
+const ACCOUNT_KEY: &str = "schluessel";
+
 impl Secret {
-    fn user(self) -> &'static str {
+    fn account(self) -> &'static str {
         match self {
-            Self::SmtpPassword => "smtp",
-            Self::ImapPassword => "imap",
-            Self::KeyPassphrase => "schluessel",
+            Self::SmtpPassword => ACCOUNT_SMTP,
+            Self::ImapPassword => ACCOUNT_IMAP,
+            Self::KeyPassphrase => ACCOUNT_KEY,
         }
     }
 }
@@ -56,12 +62,13 @@ impl Secrets {
     }
 
     fn entry(secret: Secret) -> Result<keyring::Entry> {
-        keyring::Entry::new(SERVICE, secret.user()).map_err(|e| CoreError::Secrets(e.to_string()))
+        keyring::Entry::new(SERVICE, secret.account())
+            .map_err(|e| CoreError::Secrets(e.to_string()))
     }
 
     /// Reads a secret; `None` if it was never stored.
     pub fn get(&self, secret: Secret) -> Result<Option<String>> {
-        if let Some(result) = self.with_memory(|m| m.get(secret.user()).cloned()) {
+        if let Some(result) = self.with_memory(|m| m.get(secret.account()).cloned()) {
             return result;
         }
         match Self::entry(secret)?.get_password() {
@@ -75,9 +82,9 @@ impl Secrets {
     pub fn set(&self, secret: Secret, value: &str) -> Result<()> {
         if let Some(result) = self.with_memory(|m| {
             if value.is_empty() {
-                m.remove(secret.user());
+                m.remove(secret.account());
             } else {
-                m.insert(secret.user(), value.to_owned());
+                m.insert(secret.account(), value.to_owned());
             }
         }) {
             return result;
