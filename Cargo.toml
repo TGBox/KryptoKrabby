@@ -1,0 +1,12 @@
+[package]
+name = "KryptoKrabby"
+version = "0.1.0"
+edition = "2021"
+description = "A rust based app to encrypt and transmit health care data to statuatory health insurances."
+
+[dependencies]
+slint = "1"
+
+[[bin]]
+name = "KryptoKrabby"
+path = "src/main.rs"
