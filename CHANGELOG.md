@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.6.0
+
+- 2026-12-08 (892404e): feat(kk-transport): SMTP submission and IMAP reply retrieval
+
 ## SemVer v0.5.0
 
-- 2026-12-08 (281f6f9): feat(kk-ktr): parse cost carrier files and route to acceptance points
+- 2026-12-08 (1c650f4): feat(kk-ktr): parse cost carrier files and route to acceptance points
 
 ## SemVer v0.4.0
 
