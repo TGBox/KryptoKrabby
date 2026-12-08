@@ -1,0 +1,11 @@
+[package]
+name = "kk-journal"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+kk-auftrag = { version = "0.1.0", path = "../kk-auftrag" }
+kk-transport = { version = "0.1.0", path = "../kk-transport" }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+thiserror = "2.0.21"

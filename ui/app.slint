@@ -1,0 +1,426 @@
+import {
+    Button, CheckBox, GridBox, GroupBox, HorizontalBox, LineEdit, ScrollView,
+    StandardTableView, TabWidget, VerticalBox
+} from "std-widgets.slint";
+
+component FieldLabel inherits Text {
+    vertical-alignment: center;
+    min-width: 170px;
+}
+
+component StatusLine inherits HorizontalBox {
+    in property <bool> ok;
+    in property <string> label;
+    in property <string> text;
+    padding: 0;
+    Text {
+        text: root.ok ? "✔" : "✘";
+        color: root.ok ? #2e7d32 : #c62828;
+        font-size: 16px;
+        vertical-alignment: center;
+    }
+    Text {
+        text: root.label;
+        font-weight: 600;
+        min-width: 190px;
+        vertical-alignment: center;
+    }
+    Text {
+        text: root.text;
+        wrap: word-wrap;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "KryptoKrabby – Abrechnung nach § 302 SGB V";
+    preferred-width: 1000px;
+    preferred-height: 700px;
+    min-width: 800px;
+    min-height: 560px;
+
+    // General state
+    in property <bool> busy;
+    in property <string> status-text;
+    in property <bool> status-error;
+
+    // Send tab
+    in property <bool> has-prepared;
+    in property <string> prepared-file;
+    in property <string> prepared-sender;
+    in property <string> prepared-acceptance-point;
+    in property <string> prepared-receiver;
+    in property <string> prepared-email;
+    in property <string> prepared-mode;
+    in property <string> prepared-transfer;
+    in property <string> prepared-sizes;
+    in property <string> prepared-certificate;
+    callback choose-file();
+    callback send-prepared();
+
+    // Journal tab
+    in property <[[StandardListViewItem]]> journal-rows;
+    in property <[int]> journal-ids;
+    in-out property <int> journal-selected: -1;
+    callback refresh-journal();
+    callback fetch-replies();
+    callback mark-paid(int);
+
+    // Certificates tab
+    in property <bool> trust-ok;
+    in property <string> trust-text;
+    in property <bool> identity-ok;
+    in property <string> identity-text;
+    in property <bool> ktr-ok;
+    in property <string> ktr-text;
+    in-out property <string> key-passphrase;
+    in-out property <string> key-passphrase-repeat;
+    callback download-trust();
+    callback import-ktr();
+    callback create-key(string);
+    callback send-request();
+    callback import-certificate();
+    callback create-test-certificate();
+    callback open-data-dir();
+
+    // Settings tab
+    in-out property <string> ik;
+    in-out property <string> company;
+    in-out property <string> contact-person;
+    in-out property <string> phone;
+    in-out property <string> fax;
+    in-out property <string> email;
+    in-out property <string> smtp-host;
+    in-out property <string> smtp-port;
+    in-out property <bool> smtp-starttls;
+    in-out property <string> smtp-user;
+    in-out property <string> smtp-password;
+    in-out property <string> imap-host;
+    in-out property <string> imap-port;
+    in-out property <bool> imap-starttls;
+    in-out property <string> imap-user;
+    in-out property <string> imap-password;
+    in-out property <string> imap-folder;
+    callback save-settings();
+    callback test-servers();
+
+    VerticalBox {
+        TabWidget {
+            vertical-stretch: 1;
+
+            Tab {
+                title: "Versand";
+                VerticalBox {
+                    alignment: start;
+                    HorizontalBox {
+                        padding: 0;
+                        Button {
+                            text: "Nutzdatei auswählen …";
+                            enabled: !root.busy;
+                            clicked => { root.choose-file(); }
+                        }
+                        Text {
+                            text: root.has-prepared ? root.prepared-file : "Noch keine Datei ausgewählt.";
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            overflow: elide;
+                        }
+                    }
+                    if root.has-prepared: GroupBox {
+                        title: "Prüfung vor dem Versand";
+                        GridBox {
+                            Row {
+                                FieldLabel { text: "Absender:"; }
+                                Text { text: root.prepared-sender; wrap: word-wrap; }
+                            }
+                            Row {
+                                FieldLabel { text: "Annahmestelle:"; }
+                                Text { text: root.prepared-acceptance-point; wrap: word-wrap; }
+                            }
+                            Row {
+                                FieldLabel { text: "Physischer Empfänger:"; }
+                                Text { text: root.prepared-receiver; wrap: word-wrap; }
+                            }
+                            Row {
+                                FieldLabel { text: "E-Mail-Adresse:"; }
+                                Text { text: root.prepared-email; }
+                            }
+                            Row {
+                                FieldLabel { text: "Art der Daten:"; }
+                                Text { text: root.prepared-mode; }
+                            }
+                            Row {
+                                FieldLabel { text: "Dateiname / Nummer:"; }
+                                Text { text: root.prepared-transfer; }
+                            }
+                            Row {
+                                FieldLabel { text: "Größe:"; }
+                                Text { text: root.prepared-sizes; }
+                            }
+                            Row {
+                                FieldLabel { text: "Verschlüsselt für:"; }
+                                Text { text: root.prepared-certificate; wrap: word-wrap; }
+                            }
+                        }
+                    }
+                    if root.has-prepared: HorizontalBox {
+                        padding: 0;
+                        alignment: start;
+                        Button {
+                            text: "Verschlüsseln und senden";
+                            primary: true;
+                            enabled: !root.busy;
+                            clicked => { root.send-prepared(); }
+                        }
+                    }
+                }
+            }
+
+            Tab {
+                title: "Journal";
+                VerticalBox {
+                    HorizontalBox {
+                        padding: 0;
+                        alignment: start;
+                        Button {
+                            text: "Rückmeldungen abrufen";
+                            enabled: !root.busy;
+                            clicked => { root.fetch-replies(); }
+                        }
+                        Button {
+                            text: "Aktualisieren";
+                            enabled: !root.busy;
+                            clicked => { root.refresh-journal(); }
+                        }
+                        Button {
+                            text: "Als bezahlt markieren";
+                            enabled: !root.busy && root.journal-selected >= 0;
+                            clicked => { root.mark-paid(root.journal-ids[root.journal-selected]); }
+                        }
+                    }
+                    StandardTableView {
+                        vertical-stretch: 1;
+                        current-row <=> root.journal-selected;
+                        columns: [
+                            { title: "Gesendet", min-width: 130px },
+                            { title: "Datei", min-width: 90px },
+                            { title: "Log. Name", min-width: 100px },
+                            { title: "Empfänger", min-width: 200px },
+                            { title: "Status", min-width: 150px },
+                            { title: "Kennzeichen", min-width: 100px },
+                            { title: "Kopie", min-width: 60px },
+                        ];
+                        rows: root.journal-rows;
+                    }
+                }
+            }
+
+            Tab {
+                title: "Zertifikate";
+                ScrollView {
+                    VerticalBox {
+                        alignment: start;
+                        GroupBox {
+                            title: "Status";
+                            VerticalBox {
+                                StatusLine { ok: root.trust-ok; label: "Annahmestellen (ITSG):"; text: root.trust-text; }
+                                StatusLine { ok: root.ktr-ok; label: "Kostenträgerdateien:"; text: root.ktr-text; }
+                                StatusLine { ok: root.identity-ok; label: "Eigenes Zertifikat:"; text: root.identity-text; }
+                            }
+                        }
+                        GroupBox {
+                            title: "Daten der Annahmestellen";
+                            HorizontalBox {
+                                alignment: start;
+                                Button {
+                                    text: "ITSG-Liste und Sperrliste herunterladen";
+                                    enabled: !root.busy;
+                                    clicked => { root.download-trust(); }
+                                }
+                                Button {
+                                    text: "Kostenträgerdateien importieren …";
+                                    enabled: !root.busy;
+                                    clicked => { root.import-ktr(); }
+                                }
+                                Button {
+                                    text: "Datenordner öffnen";
+                                    clicked => { root.open-data-dir(); }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            title: "Eigener Schlüssel";
+                            VerticalBox {
+                                Text {
+                                    text: "Der Schlüssel wird mit dem Kennwort verschlüsselt gespeichert. Das Kennwort liegt in der Windows-Anmeldeinformationsverwaltung. Ein vorhandener Schlüssel wird gesichert, nicht gelöscht.";
+                                    wrap: word-wrap;
+                                }
+                                GridBox {
+                                    Row {
+                                        FieldLabel { text: "Kennwort (mind. 10 Zeichen):"; }
+                                        LineEdit { input-type: password; text <=> root.key-passphrase; }
+                                    }
+                                    Row {
+                                        FieldLabel { text: "Kennwort wiederholen:"; }
+                                        LineEdit { input-type: password; text <=> root.key-passphrase-repeat; }
+                                    }
+                                }
+                                HorizontalBox {
+                                    padding: 0;
+                                    alignment: start;
+                                    Button {
+                                        text: "Schlüssel und Antrag erzeugen";
+                                        enabled: !root.busy && root.key-passphrase != "" && root.key-passphrase == root.key-passphrase-repeat;
+                                        clicked => { root.create-key(root.key-passphrase); }
+                                    }
+                                    Button {
+                                        text: "Antrag per E-Mail an das ITSG senden";
+                                        enabled: !root.busy;
+                                        clicked => { root.send-request(); }
+                                    }
+                                }
+                                HorizontalBox {
+                                    padding: 0;
+                                    alignment: start;
+                                    Button {
+                                        text: "Zertifikat des ITSG importieren …";
+                                        enabled: !root.busy;
+                                        clicked => { root.import-certificate(); }
+                                    }
+                                    Button {
+                                        text: "Testzertifikat erzeugen (nur zum Ausprobieren)";
+                                        enabled: !root.busy;
+                                        clicked => { root.create-test-certificate(); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Tab {
+                title: "Einstellungen";
+                ScrollView {
+                    VerticalBox {
+                        alignment: start;
+                        GroupBox {
+                            title: "Praxis";
+                            GridBox {
+                                Row {
+                                    FieldLabel { text: "IK:"; }
+                                    LineEdit { text <=> root.ik; placeholder-text: "9-stellig"; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Firma:"; }
+                                    LineEdit { text <=> root.company; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Ansprechpartner:"; }
+                                    LineEdit { text <=> root.contact-person; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Telefon:"; }
+                                    LineEdit { text <=> root.phone; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Telefax:"; }
+                                    LineEdit { text <=> root.fax; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Absender-E-Mail:"; }
+                                    LineEdit { text <=> root.email; }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            title: "Postausgang (SMTP)";
+                            GridBox {
+                                Row {
+                                    FieldLabel { text: "Server:"; }
+                                    LineEdit { text <=> root.smtp-host; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Port:"; }
+                                    LineEdit { text <=> root.smtp-port; input-type: number; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Verschlüsselung:"; }
+                                    CheckBox { text: "STARTTLS (sonst TLS)"; checked <=> root.smtp-starttls; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Benutzer:"; }
+                                    LineEdit { text <=> root.smtp-user; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Kennwort:"; }
+                                    LineEdit { text <=> root.smtp-password; input-type: password; }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            title: "Posteingang (IMAP)";
+                            GridBox {
+                                Row {
+                                    FieldLabel { text: "Server:"; }
+                                    LineEdit { text <=> root.imap-host; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Port:"; }
+                                    LineEdit { text <=> root.imap-port; input-type: number; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Verschlüsselung:"; }
+                                    CheckBox { text: "STARTTLS (sonst TLS)"; checked <=> root.imap-starttls; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Benutzer:"; }
+                                    LineEdit { text <=> root.imap-user; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Kennwort:"; }
+                                    LineEdit { text <=> root.imap-password; input-type: password; }
+                                }
+                                Row {
+                                    FieldLabel { text: "Ordner:"; }
+                                    LineEdit { text <=> root.imap-folder; }
+                                }
+                            }
+                        }
+                        HorizontalBox {
+                            alignment: start;
+                            Button {
+                                text: "Speichern";
+                                primary: true;
+                                enabled: !root.busy;
+                                clicked => { root.save-settings(); }
+                            }
+                            Button {
+                                text: "Verbindung testen";
+                                enabled: !root.busy;
+                                clicked => { root.test-servers(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 30px;
+            background: root.status-error ? #fdecea : #eef4fb;
+            border-radius: 4px;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                Text {
+                    text: (root.busy ? "⏳ " : "") + root.status-text;
+                    color: root.status-error ? #b71c1c : #1a3a5c;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,24 @@
+[package]
+name = "kk-core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
+der = "0.8.3"
+keyring = "4.2.0"
+kk-auftrag = { version = "0.1.0", path = "../kk-auftrag" }
+kk-journal = { version = "0.1.0", path = "../kk-journal" }
+kk-ktr = { version = "0.1.0", path = "../kk-ktr" }
+kk-pki = { version = "0.1.0", path = "../kk-pki" }
+kk-secon = { version = "0.1.0", path = "../kk-secon" }
+kk-transport = { version = "0.1.0", path = "../kk-transport" }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"
+toml = "1.2.3"
+ureq = { version = "3.6.0", default-features = false, features = ["rustls"] }
+x509-cert = "0.3.1"
+
+[dev-dependencies]
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+kk-auftrag = { path = "../kk-auftrag" }
