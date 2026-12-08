@@ -12,7 +12,9 @@ mod smtp;
 pub use config::{Security, ServerConfig};
 pub use error::TransportError;
 pub use imap_inbox::{RawMessage, ReplyInbox};
-pub use outgoing::{SenderContact, Submission, build_message};
+pub use outgoing::{
+    ITSG_REQUEST_ADDRESS, SenderContact, Submission, build_certificate_request, build_message,
+};
 pub use reply::{Reply, ReplyKind, ReplySubject, parse_reply, parse_subject};
 pub use smtp::{send, test_smtp};
 

@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.8.0
+
+- 2026-12-08 (ae44e78): feat(kk-core): workflow from payload file to journaled transmission
+
 ## SemVer v0.7.0
 
-- 2026-12-08 (7d24265): feat(kk-journal): SQLite transmission journal
+- 2026-12-08 (8ba9a97): feat(kk-journal): SQLite transmission journal
 
 ## SemVer v0.6.0
 

@@ -1,6 +1,6 @@
 [package]
 name = "KryptoKrabby"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2021"
 description = "A rust based app to encrypt and transmit health care data to statuatory health insurances."
 
@@ -11,5 +11,9 @@ slint = "1"
 name = "KryptoKrabby"
 path = "src/main.rs"
 [workspace]
-members = [".", "crates/kk-auftrag", "crates/kk-journal", "crates/kk-ktr", "crates/kk-pki", "crates/kk-secon", "crates/kk-transport"]
+members = [".", "crates/kk-auftrag", "crates/kk-core", "crates/kk-journal", "crates/kk-ktr", "crates/kk-pki", "crates/kk-secon", "crates/kk-transport"]
 resolver = "2"
+
+# Crypto (RSA 4096 key generation) and the GUI are too slow unoptimised.
+[profile.dev.package."*"]
+opt-level = 2

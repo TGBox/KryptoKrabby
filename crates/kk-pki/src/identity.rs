@@ -199,3 +199,49 @@ pub fn read_certificate(bytes: &[u8]) -> Result<Certificate> {
         Ok(Certificate::from_der(bytes)?)
     }
 }
+
+/// Profile of a self-signed test certificate without extensions.
+struct TestProfile {
+    name: Name,
+}
+
+impl x509_cert::builder::profile::BuilderProfile for TestProfile {
+    fn get_issuer(&self, _subject: &Name) -> Name {
+        self.name.clone()
+    }
+    fn get_subject(&self) -> Name {
+        self.name.clone()
+    }
+    fn build_extensions(
+        &self,
+        _spk: spki::SubjectPublicKeyInfoRef<'_>,
+        _issuer_spk: spki::SubjectPublicKeyInfoRef<'_>,
+        _tbs: &x509_cert::TbsCertificate,
+    ) -> x509_cert::builder::Result<Vec<x509_cert::ext::Extension>> {
+        Ok(Vec::new())
+    }
+}
+
+/// Creates a self-signed certificate for `key`, for trying out the program
+/// before the trust center's certificate has arrived. Acceptance points do not
+/// accept files signed with it.
+pub fn test_certificate(
+    key: &PrivateKey,
+    subject: &RequestSubject,
+    valid_days: u64,
+) -> Result<Certificate> {
+    let spki = SubjectPublicKeyInfoOwned::from_der(&spki_of_key(key)?)?;
+    let serial: u32 = rand::random();
+    let builder = x509_cert::builder::CertificateBuilder::new(
+        TestProfile {
+            name: subject.name()?,
+        },
+        x509_cert::serial_number::SerialNumber::from(serial | 1),
+        x509_cert::time::Validity::from_now(std::time::Duration::from_secs(
+            valid_days * 24 * 3600,
+        ))?,
+        spki,
+    )?;
+    let signer = rsa::pss::SigningKey::<Sha256>::new(key.clone());
+    Ok(builder.build_with_rng::<_, rsa::pss::Signature, _>(&signer, &mut rand::rng())?)
+}

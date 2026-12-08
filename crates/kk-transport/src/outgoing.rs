@@ -102,3 +102,26 @@ pub fn build_message(submission: &Submission<'_>) -> Result<Message> {
         .multipart(parts)
         .map_err(|e| TransportError::Message(e.to_string()))
 }
+
+/// Address of the ITSG trust center accepting certification requests (GGT Anlage 7, 3.1).
+pub const ITSG_REQUEST_ADDRESS: &str = "itsg-crq@cci.de";
+
+/// Builds the mail carrying a PKCS#10 certification request to the ITSG trust center.
+pub fn build_certificate_request(
+    from: &str,
+    ik: &str,
+    file_name: &str,
+    request: &[u8],
+) -> Result<Message> {
+    let octets = ContentType::parse("application/octet-stream")
+        .map_err(|e| TransportError::Message(e.to_string()))?;
+    let parts = MultiPart::mixed()
+        .singlepart(SinglePart::plain(format!("{ik}\r\n")))
+        .singlepart(Attachment::new(file_name.to_owned()).body(request.to_vec(), octets));
+    Message::builder()
+        .from(mailbox(Some(ik.to_owned()), from)?)
+        .to(mailbox(None, ITSG_REQUEST_ADDRESS)?)
+        .subject(format!("Zertifizierungsanfrage fuer {ik}"))
+        .multipart(parts)
+        .map_err(|e| TransportError::Message(e.to_string()))
+}
