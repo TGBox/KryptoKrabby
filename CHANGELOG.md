@@ -2,7 +2,8 @@
 
 ## SemVer v0.1.0
 
-- 2026-12-08 (6e8c65e): initial commit
+- 2026-12-08 (cb0af89): docs: add scope and architecture proposal
+- 2026-12-08 (f6c82a9): initial commit
 
 ## Unreleased
 
