@@ -1,6 +1,6 @@
 # KryptoKrabby – Scope & Architekturvorschlag
 
-Stand: 08.12.2026 · Status: **Entwurf, Entscheidungen offen** (siehe Abschnitt 6)
+Stand: 08.12.2026 · Status: **Entscheidungen getroffen** (siehe Abschnitt 6)
 
 KryptoKrabby soll für Sonstige Leistungserbringer (Heilmittel, §302 SGB V) die Aufgaben
 übernehmen, die heute „Dakota“ erledigt: Abrechnungsdatei verschlüsseln und signieren,
@@ -40,9 +40,11 @@ Quellen: gkv-datenaustausch.de (TA §302, GGT Anlagen 2, 7, 16, 16a), trustcente
 7. **Protokoll**: Versandjournal mit allen Pflichtangaben (Anhang 1, 4.5), 2 Jahre Aufbewahrung.
 8. **Testmodus**: `TSOL0`-Dateien für die Erprobung mit den Annahmestellen.
 
+9. **Rückmeldungen per IMAP** abholen und den Sendungen zuordnen (Annahmebestätigung, Ablehnung).
+10. **Slint-GUI** als Hauptoberfläche.
+
 ### Version 2
 
-- Rückmeldungen per IMAP abholen und automatisch zuordnen (Annahmebestätigung, Ablehnung, Fehlerverfahren).
 - Anlage 16a (PQC) als zweites Kryptoprofil.
 - Optional: HTTP(S)-Übermittlung, wo bilateral vereinbart.
 
@@ -64,11 +66,9 @@ KryptoKrabby/
 │   ├── kk-pki/        # Schlüsselerzeugung, PKCS#10, PKCS#7-Antwort, Key-Store, ITSG-Listen
 │   ├── kk-ktr/        # Parser Kostenträgerdatei + Routing (IK → Annahmestelle, Zertifikat, Adresse)
 │   ├── kk-auftrag/    # Auftragsdatei (348 Byte), Dateinamen, Transfernummern, UNB-Prüfung
-│   ├── kk-transport/  # SMTP-Versand (V1), IMAP-Rückmeldungen (V2)
+│   ├── kk-transport/  # SMTP-Versand, IMAP-Rückmeldungen
 │   └── kk-journal/    # Versandjournal (SQLite), Archiv der gesendeten Dateien
-├── apps/
-│   ├── kk-cli/        # Kommandozeile (Automatisierung, Tests)
-│   └── kk-gui/        # Slint-Oberfläche (deutsch)
+├── src/               # Slint-Oberfläche (deutsch), Haupt-Binary
 └── docs/
 ```
 
@@ -119,11 +119,12 @@ Nutzdatei (von Praxissoftware)
   schriftlicher Antrag). Für die Entwicklung reicht eine eigene Test-CA.
 - **PQC-Umstellung** bis spätestens 30.11.2031, Annahmestellen ab 01.12.2028.
 
-## 6. Offene Entscheidungen
+## 6. Entscheidungen (08.12.2026)
 
-1. **Transport**: Nur E-Mail/SMTP in V1 (Empfehlung) – oder zusätzlich HTTP(S)?
-2. **Zertifikat**: Gibt es bereits ein ITSG-Zertifikat (z. B. aus Dakota exportierbar)
-   oder erzeugt KryptoKrabby Schlüssel und Antrag neu?
-3. **Oberfläche**: CLI zuerst und Slint-GUI danach (Empfehlung), oder GUI von Beginn an?
-4. **Rückmeldungen**: IMAP-Abruf schon in V1 oder manuell?
-5. **Abrechnungsdaten**: Bestätigen, dass die Nutzdatei von der Praxissoftware kommt.
+1. **Transport**: V1 nur E-Mail/SMTP.
+2. **Zertifikat**: Es wird nach einem vorhandenen Testzertifikat gesucht. KryptoKrabby
+   unterstützt beides: Import eines vorhandenen Schlüssels/Zertifikats und Erzeugung eines
+   neuen Schlüssels mit PKCS#10-Antrag. Bis dahin Entwicklung mit eigener Test-PKI.
+3. **Oberfläche**: Direkt mit Slint-GUI (kein CLI-first).
+4. **Rückmeldungen**: IMAP-Abruf der Annahmebestätigungen gehört in V1.
+5. **Abrechnungsdaten**: Die Nutzdatei kommt fertig aus der Praxissoftware.

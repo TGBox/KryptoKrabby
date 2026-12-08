@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.3.0
+
+- 2026-12-08 (703f860): feat(kk-auftrag): order file, file naming and UNB header parsing
+
 ## SemVer v0.2.0
 
-- 2026-12-08 (4f3ac96): feat(kk-secon): sign and encrypt messages per GGT Anlage 16
+- 2026-12-08 (a2cf5a8): feat(kk-secon): sign and encrypt messages per GGT Anlage 16
 
 ## SemVer v0.1.0
 
