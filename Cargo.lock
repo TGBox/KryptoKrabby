@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "KryptoKrabby"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "slint",
 ]
@@ -2621,6 +2621,15 @@ name = "kk-auftrag"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "kk-ktr"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "kk-auftrag",
  "thiserror 2.0.21",
 ]
 

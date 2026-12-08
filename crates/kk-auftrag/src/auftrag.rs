@@ -46,6 +46,9 @@ pub struct Auftragssatz {
     pub transfer_size: u64,
     /// VERSCHLUESSELUNGSART / ELEKTRONISCHE_UNTERSCHRIFT.
     pub encryption: EncryptionMode,
+    /// ZEICHENSATZ, e.g. `I8` or `I1`; take it from the UEM segment of the
+    /// acceptance point in the Kostenträgerdatei.
+    pub charset: String,
     /// E-MAIL-ADRESSE ABSENDER (optional, at most 70 characters).
     pub sender_email: Option<String>,
     /// FEHLER_NUMMER (only set in files returned by an acceptance point).
@@ -121,7 +124,13 @@ impl Auftragssatz {
         w.raw("0"); // KORREKTUR
         w.num("DATEIGROESSE_NUTZDATEN", self.payload_size, 12)?;
         w.num("DATEIGROESSE_UEBERTRAGUNG", self.transfer_size, 12)?;
-        w.raw("I1"); // ZEICHENSATZ: ISO 8859-1 (UNOC)
+        if self.charset.len() != 2 {
+            return Err(AuftragError::FieldTooLong {
+                field: "ZEICHENSATZ",
+                max: 2,
+            });
+        }
+        w.alnum("ZEICHENSATZ", &self.charset, 2)?;
         w.raw("00"); // KOMPRIMIERUNG: none
         w.raw(match self.encryption {
             EncryptionMode::None => "0000",
@@ -222,6 +231,7 @@ impl Auftragssatz {
             payload_size: number(179, 190, "DATEIGROESSE_NUTZDATEN")?,
             transfer_size: number(191, 202, "DATEIGROESSE_UEBERTRAGUNG")?,
             encryption,
+            charset: text(203, 204),
             sender_email: (!email.is_empty()).then_some(email),
         })
     }
@@ -246,6 +256,7 @@ mod tests {
             payload_size: 3517,
             transfer_size: 6144,
             encryption: EncryptionMode::Pkcs7,
+            charset: "I8".to_owned(),
             sender_email: Some("abrechnung@praxis.example".to_owned()),
             error_number: 0,
             error_action: 0,
@@ -268,7 +279,7 @@ mod tests {
         assert_eq!(at(144, 178), "00000000000000000000000000000000000");
         assert_eq!(at(179, 190), "000000003517");
         assert_eq!(at(191, 202), "000000006144");
-        assert_eq!(at(203, 210), "I1000303");
+        assert_eq!(at(203, 210), "I8000303");
         assert_eq!(at(211, 226), "   0000000000000");
         assert_eq!(at(227, 246), " 0050000000000000000");
         assert_eq!(at(275, 299), "abrechnung@praxis.example");

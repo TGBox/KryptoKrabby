@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.5.0
+
+- 2026-12-08 (281f6f9): feat(kk-ktr): parse cost carrier files and route to acceptance points
+
 ## SemVer v0.4.0
 
-- 2026-12-08 (58a4583): feat(kk-pki): ITSG trust store, revocation check and own key pair
+- 2026-12-08 (7417fd0): feat(kk-pki): ITSG trust store, revocation check and own key pair
 
 ## SemVer v0.3.0
 
