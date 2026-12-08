@@ -14,6 +14,7 @@ pub use settings::{MailServer, ServerSecurity, Settings};
 pub use workspace::{IdentityStatus, Prepared, ReplyOutcome, TrustStatus, Workspace, mode_label};
 
 pub use kk_pki::RequestSubject;
+pub use kk_transport::ITSG_REQUEST_ADDRESS;
 
 pub use kk_journal::{Status, Transmission};
 

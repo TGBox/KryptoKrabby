@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.9.0
+
+- 2026-12-08 (85b425a): feat: Slint GUI for sending, journal, certificates and settings
+
 ## SemVer v0.8.0
 
-- 2026-12-08 (ae44e78): feat(kk-core): workflow from payload file to journaled transmission
+- 2026-12-08 (e3cfabc): feat(kk-core): workflow from payload file to journaled transmission
 
 ## SemVer v0.7.0
 
