@@ -2,7 +2,9 @@
 
 ## SemVer v0.9.0
 
-- 2026-12-08 (85b425a): feat: Slint GUI for sending, journal, certificates and settings
+- 2026-12-09 (4595251): ci: install Slint system libraries and check the whole workspace
+- 2026-12-08 (e79754e): refactor(kk-core): name credential store accounts as constants
+- 2026-12-08 (d210366): feat: Slint GUI for sending, journal, certificates and settings
 
 ## SemVer v0.8.0
 
